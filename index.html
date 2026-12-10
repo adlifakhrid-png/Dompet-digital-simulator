@@ -25,6 +25,18 @@ nav button{background:none;color:#6b8093;margin:0 2px}nav button.on{background:#
 progress{width:100%;height:16px}
 label{display:block;padding:9px 0}label input{width:auto;margin:0 8px 0 0}
 .alat{display:flex;gap:12px;align-items:center}.alat svg{width:70px;flex:none}.alat div{flex:1}
+svg{max-width:100%}
+.ubin svg,.layanan svg,nav svg{width:26px;height:26px;fill:none;stroke:#178bd1;stroke-width:2;display:block}
+.biru{background:#178bd1;color:#fff;margin:14px -14px;padding:20px 16px;border-radius:0 0 30px 30px}
+.biru h1{font-size:28px}.biru b{font-size:44px;display:block}.biru small{display:block;line-height:1.4}
+.pil{float:right;background:#fff3;border-radius:20px;padding:8px 14px}.pil:before{content:"● ";color:#8ef0b8}
+.ubin{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}
+.ubin button{background:#fff;color:#178bd1;font-size:14px;padding:16px 2px}.ubin svg{margin:0 auto 8px}
+.layanan{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.layanan button{background:#fff;color:#17324d;text-align:left;border:1px solid #dde7ee;padding:18px;margin:0}
+.layanan span{display:block;font-weight:400;font-size:14px;color:#6b8093;margin-top:5px}.layanan svg{margin-bottom:14px}
+.teman{display:flex;align-items:center;gap:12px}.teman i{width:48px;height:48px;border-radius:50%;background:#f5a52a;color:#fff;font:700 22px/48px Roboto;text-align:center}
+nav svg{margin:0 auto 3px;stroke:currentColor}nav button{font-size:13px}
 </style></head><body>
 <div id="net">Internet terputus. Transaksi dikunci sampai tersambung.</div>
 <main>
@@ -46,11 +58,18 @@ label{display:block;padding:9px 0}label input{width:auto;margin:0 8px 0 0}
 </section>
 
 <section id="beranda">
-<div class="card" id="jam"></div>
-<div class="card dompet"><span id="siapa"></span><b id="saldo"></b>Rupiah game, bukan uang asli.</div>
-<div class="card" id="status"></div>
-<button id="bKeluar" class="dua">Keluar akun</button>
+<p id="jam"></p><p id="status"></p>
+<div class="biru"><span class="pil" id="hitung">1 pemain</span>Dompet game multiplayer<h1 id="siapa"></h1>
+<p>Saldo Rp game</p><b id="saldo"></b><small>Saldo ini hanya berlaku di permainan. Tidak terhubung ke bank, e-wallet, top up, atau uang asli.</small>
+<div class="ubin"><button data-t="toko"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8v8M8 12h8"/></svg>Toko</button><button id="bMinta"><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M6 20h12"/></svg>Minta</button><button data-t="kirim"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg>Kirim</button><button data-t="kerja"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4zM9 8V4h6v4"/></svg>Kerja</button></div></div>
+<h2>Teman yang sedang online</h2><div id="teman"></div><button id="bTeman" class="dua">Muat ulang daftar</button>
+<h2>Layanan game</h2><div class="layanan">
+<button data-t="kerja"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4zM9 8V4h6v4"/></svg>Kerjaan<span>Interview lalu kerja untuk dapat Rp game.</span></button>
+<button data-t="toko"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8v8M8 12h8"/></svg>Toko<span>Beli alat tambang pakai saldo game.</span></button>
+<button data-t="kirim"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg>Kirim ke teman<span>Kirim Rp game ke pemain online.</span></button>
+<button data-t="profil"><svg viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c1-8 15-8 16 0"/></svg>Profil<span>Lihat akunmu dan keluar.</span></button></div>
 </section>
+<section id="profil"><h2>Profil</h2><div class="card"><p id="info2"></p></div><button id="bKeluar" class="dua">Keluar akun</button></section>
 
 <section id="kerja"><h2>Tambang</h2>
 <div class="card">Gaji <b>Rp250.000</b>: harus selesai shift <b>10 menit</b> dan kumpulkan <b>30 mineral</b>.</div>
@@ -71,7 +90,7 @@ label{display:block;padding:9px 0}label input{width:auto;margin:0 8px 0 0}
 <button id="bKirim">Kirim saldo</button>
 </section>
 </main>
-<nav><button data-t="beranda">Beranda</button><button data-t="kerja">Kerja</button><button data-t="toko">Toko</button><button data-t="kirim">Kirim</button></nav>
+<nav><button data-t="beranda"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Beranda</button><button data-t="kerja"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4zM9 8V4h6v4"/></svg>Kerja</button><button data-t="kirim"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg>Kirim</button><button data-t="profil"><svg viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c1-8 15-8 16 0"/></svg>Profil</button></nav>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -96,7 +115,7 @@ function tampil(id){
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
 }
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{pesan('');tampil(b.dataset.t)});
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{pesan('');tampil(b.dataset.t);document.querySelector('main').scrollTop=0});
 
 // Semua aksi lewat sini: tolak jika offline atau masih diproses
 async function aksi(fn){
@@ -125,6 +144,8 @@ function render(){
   $('saldo').textContent=rp(me.saldo);
   $('status').textContent=(me.kerja?'Pekerjaan: Penambang. ':'Belum punya pekerjaan, belum ada gaji. ')+'Alat: '+ALAT[me.alat-1][0];
 
+  $('info2').textContent=me.nama+' #'+uid.slice(0,4)+'. Alat: '+ALAT[me.alat-1][0]+'. Saldo: '+rp(me.saldo);
+  $('teman').querySelector('.saya')?.replaceWith(kartu(me,true));
   $('tambang').hidden=!me.kerja;
   const k=$('isiKerja'); k.innerHTML='';
   const tombol=(teks,fn)=>{const b=document.createElement('button');b.textContent=teks;b.onclick=fn;k.append(b)};
@@ -179,23 +200,36 @@ function detik(){
   if(!me||!me.created) return;
   const lewat=Math.max(0,Date.now()-me.created.toMillis());
   const g=new Date(Date.UTC(2026,0,1)+lewat*144);
-  $('jam').textContent='Hari '+(Math.floor(lewat/600000)+1)+', '+g.toLocaleString('id-ID',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  $('jam').textContent=`Hari ${Math.floor(lewat/600000)+1} • ${g.toLocaleDateString('id-ID',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'})} • ${g.toISOString().slice(11,16)} • 1 hari = 10 menit`;
   const sisa=me.shift?Math.max(0,Math.ceil((me.shift.toMillis()+600000-Date.now())/1000)):0;
   $('info').textContent=me.shift?`Mineral ${me.mineral}/30. Sisa shift ${Math.floor(sisa/60)}:${String(sisa%60).padStart(2,'0')}`:'Tekan Mulai kerja untuk membuka shift.';
   $('bGaji').disabled=!me.shift||sisa>0||me.mineral<30;
 }
 setInterval(detik,1000);
 
-$('bSegar').onclick=()=>aksi(async()=>{
+function kartu(p,aku){
+  const k=document.createElement('div'); k.className='card teman'+(aku?' saya':'');
+  const i=document.createElement('i'); i.textContent=p.nama[0].toUpperCase();
+  const t=document.createElement('span'); t.textContent=p.nama+(aku?' (Kamu)':'')+', '+rp(p.saldo);
+  k.append(i,t); return k;
+}
+async function muatOnline(){
   const s=await db.collection('players').where('seen','>',new Date(Date.now()-150000)).limit(20).get();
-  const box=$('daftar'); box.innerHTML='';
-  s.docs.filter(d=>d.id!==uid).forEach(d=>{
+  const lain=s.docs.filter(d=>d.id!==uid), box=$('daftar'); box.innerHTML='';
+  $('teman').replaceChildren(kartu(me,true),...lain.map(d=>kartu(d.data())));
+  $('hitung').textContent=(lain.length+1)+' pemain';
+  lain.forEach(d=>{
     const l=document.createElement('label'),r=document.createElement('input');
     r.type='radio';r.name='tujuan';r.value=d.id;
     l.append(r,d.data().nama+' #'+d.id.slice(0,4));box.append(l);
   });
-  if(!box.children.length) box.textContent='Belum ada pemain lain yang online.';
-});
+  if(!lain.length) box.textContent='Belum ada pemain lain yang online.';
+}
+$('bSegar').onclick=$('bTeman').onclick=()=>aksi(muatOnline);
+$('bMinta').onclick=async()=>{
+  const teks=`Kirimi aku saldo game dong. Namaku ${me.nama} #${uid.slice(0,4)}. ${location.href}`;
+  try{ if(navigator.share) await navigator.share({text:teks}); else{await navigator.clipboard.writeText(teks);pesan('Pesan permintaan disalin.')} }catch(e){}
+};
 
 $('bKirim').onclick=()=>aksi(async()=>{
   const r=document.querySelector('[name=tujuan]:checked'), n=Number($('jumlah').value);
@@ -241,7 +275,7 @@ else{
   firebase.initializeApp(CONFIG); auth=firebase.auth(); db=firebase.firestore();
   auth.onAuthStateChanged(u=>{
     if(stop) stop(); me=null; idKirim=null; soal=0; pesan('');
-    $('daftar').textContent='Belum dimuat.';
+    $('daftar').textContent='Belum dimuat.'; $('teman').replaceChildren(); $('hitung').textContent='1 pemain';
     document.querySelector('nav').style.display='none';
     if(!u) return tampil('masuk');
     uid=u.uid; let pertama=true;
@@ -249,7 +283,7 @@ else{
       if(!s.exists){ if(!s.metadata.fromCache) tampil('nama'); return }
       me=s.data({serverTimestamps:'estimate'});
       document.querySelector('nav').style.display='flex';
-      if(pertama){pertama=false;batuBaru();tampil('beranda');denyut()}
+      if(pertama){pertama=false;batuBaru();tampil('beranda');denyut();muatOnline().catch(()=>{})}
       render();
     },e=>pesan('Gagal memuat data: '+e.message));
   });
