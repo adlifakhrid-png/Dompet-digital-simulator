@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hidup di Kota</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Roboto,sans-serif;background:#f3f7fa;color:#17324d;display:flex;flex-direction:column}
+main{flex:1;overflow:auto;padding:14px}
+section{display:none}section.on{display:block}
+h2{margin:6px 0 10px;font-size:21px}p{line-height:1.45;margin:6px 0}
+.card{background:#fff;border:1px solid #dde7ee;border-radius:18px;padding:14px;margin-bottom:12px}
+.dompet{background:#178bd1;color:#fff;border:0}.dompet b{font-size:36px;display:block}
+button,input{font:inherit;border-radius:12px;padding:12px;width:100%;margin-top:8px}
+input{border:1px solid #bccbd8}
+button{border:0;background:#178bd1;color:#fff;font-weight:700}
+button.dua{background:#e6f4fc;color:#126d a5;color:#126da5}
+button:disabled{opacity:.45}
+nav{display:none;background:#fff;border-top:1px solid #dde7ee;padding:4px 6px 8px}
+nav button{background:none;color:#6b8093;margin:0 2px}nav button.on{background:#e6f4fc;color:#178bd1}
+#net{display:none;background:#b3261e;color:#fff;padding:9px;text-align:center}
+#msg{min-height:20px;color:#9a4d00;font-weight:700}
+#batu{width:170px;height:150px;display:block;margin:10px auto;background:none;padding:0}
+#batu:active{transform:scale(.95)}
+progress{width:100%;height:16px}
+label{display:block;padding:9px 0}label input{width:auto;margin:0 8px 0 0}
+.alat{display:flex;gap:12px;align-items:center}.alat svg{width:70px;flex:none}.alat div{flex:1}
+</style></head><body>
+<div id="net">Internet terputus. Transaksi dikunci sampai tersambung.</div>
+<main>
+<div id="msg" role="status">Memuat…</div>
+
+<section id="masuk">
+<h2>Masuk ke kota</h2>
+<input id="email" type="email" placeholder="Email">
+<input id="sandi" type="password" placeholder="Kata sandi (min. 6)">
+<button id="bLogin">Masuk</button>
+<button id="bDaftar" class="dua">Daftar akun baru</button>
+<button id="bLupa" class="dua">Lupa kata sandi</button>
+</section>
+
+<section id="nama">
+<h2>Pilih nama pemain</h2>
+<input id="isiNama" maxlength="20" placeholder="3–20 huruf, tidak bisa diubah">
+<button id="bNama">Pakai nama ini</button>
+</section>
+
+<section id="beranda">
+<div class="card" id="jam"></div>
+<div class="card dompet"><span id="siapa"></span><b id="saldo"></b>Rupiah game, bukan uang asli.</div>
+<div class="card" id="status"></div>
+<button id="bKeluar" class="dua">Keluar akun</button>
+</section>
+
+<section id="kerja"><h2>Tambang</h2>
+<div class="card">Gaji <b>Rp250.000</b>: harus selesai shift <b>10 menit</b> dan kumpulkan <b>30 mineral</b>.</div>
+<div id="isiKerja"></div>
+<div id="tambang" class="card" hidden>
+<p id="info"></p><p id="namaBatu"></p><progress id="hp"></progress>
+<button id="batu" aria-label="Ketuk batu"><svg viewBox="0 0 170 150"><path id="bentuk" d="M20 130 10 80 45 30 95 15 145 45 162 100 140 135Z" stroke="#344" stroke-width="5"/><path d="M45 30 70 75 30 100M70 75 120 65 145 45" fill="none" stroke="#fff8" stroke-width="4"/></svg></button>
+<button id="bGaji">Ambil gaji</button>
+<button id="bResign" class="dua">Resign</button>
+</div></section>
+
+<section id="toko"><h2>Toko alat tambang</h2><div id="barang"></div></section>
+
+<section id="kirim"><h2>Kirim ke pemain online</h2>
+<button id="bSegar" class="dua">Muat daftar online</button>
+<div class="card" id="daftar">Belum dimuat.</div>
+<input id="jumlah" type="number" inputmode="numeric" min="1" placeholder="Jumlah Rp">
+<button id="bKirim">Kirim saldo</button>
+</section>
+</main>
+<nav><button data-t="beranda">Beranda</button><button data-t="kerja">Kerja</button><button data-t="toko">Toko</button><button data-t="kirim">Kirim</button></nav>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// GANTI dengan konfigurasi dari Firebase milikmu
+const CONFIG = {
+  apiKey: "AIzaSyD_ACWGhNHH7O3GBr9IWJXh4bN-F-uS-AE",
+  authDomain: "dompet-digital-simulator.firebaseapp.com",
+  projectId: "dompet-digital-simulator",
+  appId: "1:509740395553:web:b624819048cf0facf48760"
+};
+
+const $ = id => document.getElementById(id);
+const rp = n => 'Rp ' + n.toLocaleString('id-ID');
+const pesan = t => $('msg').textContent = t;
+const ALAT = [['Beliung Karatan',0,1,'#9a5b3c'],['Beliung Besi',150000,2,'#78838c'],['Beliung Baja',600000,4,'#2f6f9f'],['Bor Berlian',2000000,7,'#27c4c9']];
+const BATU = [['Batu kapur',5,1,'#aab4b8'],['Bijih besi',10,2,'#a8654a'],['Bijih emas',18,3,'#e3b52f']];
+let auth, db, me, uid, stop, sibuk=false, batu, hp, soal=0, idKirim;
+
+function tampil(id){
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{pesan('');tampil(b.dataset.t)});
+
+// Semua aksi lewat sini: tolak jika offline atau masih diproses
+async function aksi(fn){
+  if(!navigator.onLine) return pesan('Tidak ada internet.');
+  if(sibuk) return;
+  sibuk=true;
+  try{ await fn(); }
+  catch(e){ pesan('Gagal: '+(e.code==='permission-denied'?'ditolak server. Periksa syarat atau coba lagi sebentar.':e.message)); }
+  sibuk=false;
+}
+const saya = () => db.collection('players').doc(uid);
+const waktu = () => firebase.firestore.FieldValue.serverTimestamp();
+const ubah = fn => db.runTransaction(async t=>{
+  const d=(await t.get(saya())).data();
+  const u=fn(d); if(u) t.update(saya(),u);
+});
+
+function gambarAlat(i){
+  const c=ALAT[i][3];
+  const kepala=['M12 25Q35 8 58 25L35 20Z','M8 28Q35 0 62 28L35 18Z','M8 22 35 8 62 22 58 32 35 20 12 32Z','M22 8H48L35 42Z'][i];
+  return `<svg viewBox="0 0 70 70"><path d="M35 18V65" stroke="#7a5230" stroke-width="7"/><path d="${kepala}" fill="${c}" stroke="#123" stroke-width="2"/></svg>`;
+}
+
+function render(){
+  $('siapa').textContent=me.nama;
+  $('saldo').textContent=rp(me.saldo);
+  $('status').textContent=(me.kerja?'Pekerjaan: Penambang. ':'Belum punya pekerjaan, belum ada gaji. ')+'Alat: '+ALAT[me.alat-1][0];
+
+  $('tambang').hidden=!me.kerja;
+  const k=$('isiKerja'); k.innerHTML='';
+  const tombol=(teks,fn)=>{const b=document.createElement('button');b.textContent=teks;b.onclick=fn;k.append(b)};
+  if(!me.kerja){
+    const Q=[['Apa yang kamu lakukan sebelum menambang?','Cek helm dan alat','Langsung masuk'],['Terowongan retak. Kamu…','Menjauh dan lapor','Lanjut memukul'],['Syarat gaji di sini?','10 menit dan 30 mineral','Cukup daftar saja']];
+    if(soal===0) tombol('Ikut interview',()=>{soal=1;render()});
+    else{
+      const q=Q[soal-1]; k.append(Object.assign(document.createElement('p'),{textContent:'Interview '+soal+'/3: '+q[0]}));
+      const jawab=benar=>aksi(async()=>{
+        if(!benar){soal=0;pesan('Belum lolos. Silakan coba lagi.')}
+        else if(soal<3) soal++;
+        else{await ubah(()=>({kerja:true,shift:null,mineral:0}));soal=0;pesan('Kamu diterima!')}
+        render();
+      });
+      const urut=[[q[1],true],[q[2],false]]; if(soal===2) urut.reverse();
+      urut.forEach(([t,b])=>tombol(t,()=>jawab(b)));
+    }
+  } else if(!me.shift) tombol('Mulai kerja',()=>aksi(()=>ubah(d=>d.shift?null:{shift:waktu(),mineral:0})));
+  $('batu').hidden=!me.shift;
+  $('namaBatu').hidden=$('hp').hidden=!me.shift;
+
+  $('barang').innerHTML=ALAT.map((a,i)=>`<div class="card alat">${gambarAlat(i)}<div><b>${a[0]}</b><br>Kekuatan ${a[2]}, ${a[1]?rp(a[1]):'gratis'}<button data-i="${i}" ${i===me.alat?'':'disabled'}>${i<me.alat?'Dimiliki':i===me.alat?'Beli':'Beli alat sebelumnya dulu'}</button></div></div>`).join('');
+  $('barang').querySelectorAll('button').forEach(b=>b.onclick=()=>aksi(async()=>{
+    const i=+b.dataset.i; let ok=false;
+    await ubah(d=>{ok=d.alat===i&&d.saldo>=ALAT[i][1];return ok?{alat:i+1,saldo:d.saldo-ALAT[i][1]}:null});
+    pesan(ok?'Alat dibeli.':'Saldo tidak cukup.');
+  }));
+  detik();
+}
+
+function batuBaru(){
+  const r=Math.random(); batu=BATU[r<.6?0:r<.9?1:2]; hp=batu[1];
+  $('namaBatu').textContent=batu[0]+' (+'+batu[2]+' mineral)';
+  $('hp').max=$('hp').value=hp; $('bentuk').setAttribute('fill',batu[3]);
+}
+$('batu').onclick=()=>{
+  if(!navigator.onLine||sibuk) return;
+  hp-=ALAT[me.alat-1][2]; $('hp').value=Math.max(hp,0);
+  if(hp<=0) aksi(async()=>{
+    await ubah(d=>d.shift?{mineral:d.mineral+batu[2]}:null);
+    batuBaru();
+  });
+};
+$('bGaji').onclick=()=>aksi(async()=>{
+  await ubah(d=>d.shift?{saldo:d.saldo+250000,shift:null,mineral:0}:null);
+  pesan('Gaji Rp250.000 masuk.');
+});
+$('bResign').onclick=()=>aksi(async()=>{await ubah(()=>({kerja:false,shift:null,mineral:0}));pesan('Kamu sudah resign.')});
+
+// 1 hari game = 10 menit nyata (144x), dihitung sejak akun dibuat
+function detik(){
+  if(!me||!me.created) return;
+  const lewat=Math.max(0,Date.now()-me.created.toMillis());
+  const g=new Date(Date.UTC(2026,0,1)+lewat*144);
+  $('jam').textContent='Hari '+(Math.floor(lewat/600000)+1)+', '+g.toLocaleString('id-ID',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const sisa=me.shift?Math.max(0,Math.ceil((me.shift.toMillis()+600000-Date.now())/1000)):0;
+  $('info').textContent=me.shift?`Mineral ${me.mineral}/30. Sisa shift ${Math.floor(sisa/60)}:${String(sisa%60).padStart(2,'0')}`:'Tekan Mulai kerja untuk membuka shift.';
+  $('bGaji').disabled=!me.shift||sisa>0||me.mineral<30;
+}
+setInterval(detik,1000);
+
+$('bSegar').onclick=()=>aksi(async()=>{
+  const s=await db.collection('players').where('seen','>',new Date(Date.now()-150000)).limit(20).get();
+  const box=$('daftar'); box.innerHTML='';
+  s.docs.filter(d=>d.id!==uid).forEach(d=>{
+    const l=document.createElement('label'),r=document.createElement('input');
+    r.type='radio';r.name='tujuan';r.value=d.id;
+    l.append(r,d.data().nama+' #'+d.id.slice(0,4));box.append(l);
+  });
+  if(!box.children.length) box.textContent='Belum ada pemain lain yang online.';
+});
+
+$('bKirim').onclick=()=>aksi(async()=>{
+  const r=document.querySelector('[name=tujuan]:checked'), n=Number($('jumlah').value);
+  if(!r||!Number.isInteger(n)||n<1) return pesan('Pilih pemain dan isi jumlah bulat.');
+  if(n>me.saldo) return pesan('Saldo tidak cukup.');
+  // ID transaksi dipakai ulang kalau gagal, jadi tidak bisa terkirim dua kali
+  const kunci=r.value+':'+n;
+  if(!idKirim||idKirim.kunci!==kunci) idKirim={kunci,id:db.collection('tx').doc().id};
+  const catat=db.collection('tx').doc(idKirim.id), tujuan=db.collection('players').doc(r.value);
+  await db.runTransaction(async t=>{
+    if((await t.get(catat)).exists) return;
+    const a=(await t.get(saya())).data(), b=(await t.get(tujuan)).data();
+    if(a.saldo<n) throw new Error('Saldo tidak cukup.');
+    t.set(catat,{from:uid,to:r.value,jumlah:n,at:waktu()});
+    t.update(saya(),{saldo:a.saldo-n,lastTx:catat.id});
+    t.update(tujuan,{saldo:b.saldo+n,lastTx:catat.id});
+  });
+  idKirim=null; $('jumlah').value=''; pesan(rp(n)+' terkirim.');
+});
+
+const akun = fn => aksi(()=>fn($('email').value.trim(),$('sandi').value));
+$('bLogin').onclick=()=>akun((e,s)=>auth.signInWithEmailAndPassword(e,s));
+$('bDaftar').onclick=()=>akun((e,s)=>auth.createUserWithEmailAndPassword(e,s));
+$('bLupa').onclick=()=>akun(async e=>{await auth.sendPasswordResetEmail(e);pesan('Cek emailmu.')});
+$('bKeluar').onclick=()=>auth.signOut();
+$('bNama').onclick=()=>aksi(async()=>{
+  const nama=$('isiNama').value.trim();
+  if(nama.length<3) return pesan('Nama minimal 3 huruf.');
+  await db.runTransaction(async t=>{
+    if(!(await t.get(saya())).exists) t.set(saya(),{nama,saldo:0,kerja:false,shift:null,mineral:0,alat:1,lastTx:'',seen:waktu(),created:waktu()});
+  });
+});
+
+const denyut=()=>{ if(me&&navigator.onLine&&!document.hidden) saya().update({seen:waktu()}).catch(()=>{}) };
+setInterval(denyut,60000);
+document.addEventListener('visibilitychange',denyut);
+const jaringan=()=>$('net').style.display=navigator.onLine?'none':'block';
+addEventListener('online',jaringan);addEventListener('offline',jaringan);jaringan();
+
+if(CONFIG.apiKey==='ISI') pesan('Isi CONFIG Firebase di index.html dulu.');
+else if(!window.firebase) pesan('Gagal memuat. Sambungkan internet lalu buka ulang.');
+else{
+  firebase.initializeApp(CONFIG); auth=firebase.auth(); db=firebase.firestore();
+  auth.onAuthStateChanged(u=>{
+    if(stop) stop(); me=null; idKirim=null; soal=0; pesan('');
+    $('daftar').textContent='Belum dimuat.';
+    document.querySelector('nav').style.display='none';
+    if(!u) return tampil('masuk');
+    uid=u.uid; let pertama=true;
+    stop=saya().onSnapshot({includeMetadataChanges:true},s=>{
+      if(!s.exists){ if(!s.metadata.fromCache) tampil('nama'); return }
+      me=s.data({serverTimestamps:'estimate'});
+      document.querySelector('nav').style.display='flex';
+      if(pertama){pertama=false;batuBaru();tampil('beranda');denyut()}
+      render();
+    },e=>pesan('Gagal memuat data: '+e.message));
+  });
+}
+</script></body></html>
